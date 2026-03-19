@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VOLT PATH — Enter the Electric Age</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=Azeret+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   VOLT PATH — CINEMATIC EV JOURNEY
+   Aesthetic: Sci-Fi Cinema / Electric Dark
+   ═══════════════════════════════════════════════ */
+:root{
+  --void:#000408;
+  --deep:#020c12;
+  --panel:#050f18;
+  --glass:rgba(5,20,35,0.85);
+  --rim:#0a2035;
+  --wire:#0e3050;
+  --cyan:#00ffe0;
+  --cyan2:#00c8ff;
+  --amber:#ffcc00;
+  --rose:#ff3d6e;
+  --lime:#a8ff3e;
+  --text:#e8f4ff;
+  --muted:#3d6080;
+  --dim:#1a3350;
+  --glow-c:rgba(0,255,224,0.15);
+  --glow-a:rgba(255,204,0,0.12);
+  --ff-display:'Clash Display',sans-serif;
+  --ff-body:'Cabinet Grotesk',sans-serif;
+  --ff-mono:'Azeret Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void)}
+body{font-family:var(--ff-body);color:var(--text);cursor:none}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:12px;height:12px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,background .2s;mix-blend-mode:screen;box-shadow:0 0 16px var(--cyan),0 0 32px rgba(0,255,224,.4)}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,255,224,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s cubic-bezier(.2,.8,.2,1),width .3s,height .3s,opacity .3s}
+
+/* ── CANVAS BACKGROUND ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── NOISE OVERLAY ── */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:1}
+
+/* ── SCAN LINE ── */
+#scanline{position:fixed;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,255,224,.06),transparent);z-index:2;pointer-events:none;animation:scan 8s linear infinite}
+@keyframes scan{from{top:-2px}to{top:100vh}}
+
+/* ── PROGRESS SPINE ── */
+#spine{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px}
+.spine-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:all .5s cubic-bezier(.4,0,.2,1);cursor:pointer;position:relative}
+.spine-dot.active{background:var(--cyan);box-shadow:0 0 12px var(--cyan);width:8px;height:8px}
+.spine-dot.done{background:var(--muted)}
+.spine-dot::after{content:attr(data-label);position:absolute;left:18px;top:50%;transform:translateY(-50%);font-family:var(--ff-mono);font-size:.58rem;letter-spacing:2px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.spine-dot:hover::after{opacity:1}
+.spine-dot.active::after{opacity:1;color:var(--cyan)}
+#spine-line{position:fixed;left:30px;top:50%;transform:translateY(-50%);width:2px;height:0;background:linear-gradient(to bottom,transparent,var(--cyan),transparent);z-index:49;transition:height 1s ease}
+
+/* ── SCENE WRAPPER ── */
+#scene{position:fixed;inset:0;z-index:10}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px 60px 100px;opacity:0;pointer-events:none;transition:opacity .08s}
+.slide.active{opacity:1;pointer-events:all}
+
+/* ── SLIDE-IN ANIMATIONS ── */
+.slide.active .reveal{animation:revealUp .7s cubic-bezier(.16,1,.3,1) both}
+.slide.active .reveal:nth-child(2){animation-delay:.08s}
+.slide.active .reveal:nth-child(3){animation-delay:.16s}
+.slide.active .reveal:nth-child(4){animation-delay:.24s}
+.slide.active .reveal:nth-child(5){animation-delay:.32s}
+.slide.active .reveal:nth-child(6){animation-delay:.40s}
+@keyframes revealUp{from{opacity:0;transform:translateY(40px) skewY(1deg)}to{opacity:1;transform:translateY(0) skewY(0)}}
+
+/* ── TOP BAR ── */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,4,8,.9),transparent)}
+.logo-mark{font-family:var(--ff-display);font-size:1.1rem;letter-spacing:4px;color:var(--text)}
+.logo-mark span{color:var(--cyan)}
+#progress-bar{height:2px;background:var(--wire);flex:1;margin:0 40px;position:relative;overflow:hidden}
+#progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan));width:0%;transition:width .8s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px var(--cyan)}
+.step-counter{font-family:var(--ff-mono);font-size:.65rem;letter-spacing:3px;color:var(--muted)}
+
+/* ════════════════════════════════════
+   SLIDE 0 — HERO
+═══════════════════════════════════ */
+#s0{justify-content:flex-end;align-items:flex-start;padding-bottom:80px;padding-left:clamp(80px,10vw,160px)}
+.hero-kicker{font-family:var(--ff-mono);font-size:.68rem;letter-spacing:5px;color:var(--cyan);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.hero-kicker::before{content:'';width:40px;height:1px;background:var(--cyan)}
+.hero-big{font-family:var(--ff-display);font-size:clamp(5rem,11vw,11rem);font-weight:700;line-height:.88;letter-spacing:-2px;margin-bottom:12px}
+.hero-big em{font-style:italic;color:var(--cyan);text-shadow:0 0 60px rgba(0,255,224,.5)}
+.hero-big .ghost{-webkit-text-stroke:1px rgba(0,255,224,.3);color:transparent}
+.hero-sub{font-size:1rem;color:var(--muted);max-width:420px;line-height:1.75;margin-bottom:48px;font-weight:300}
+.begin-btn{display:inline-flex;align-items:center;gap:16px;padding:0;background:none;border:none;cursor:none;font-family:var(--ff-body);font-size:1rem;color:var(--text);font-weight:500;position:relative;letter-spacing:.5px}
+.begin-btn .btn-pill{background:var(--cyan);color:var(--void);padding:16px 36px;font-weight:700;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:all .3s;font-size:.95rem;letter-spacing:1px;font-family:var(--ff-body)}
+.begin-btn:hover .btn-pill{background:#fff;box-shadow:0 0 40px rgba(0,255,224,.5);transform:skewX(-2deg)}
+.begin-btn .btn-arr{font-size:1.4rem;animation:arrPulse 2s ease-in-out infinite}
+@keyframes arrPulse{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.hero-tags{position:absolute;right:60px;bottom:80px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.h-tag{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:3px;color:var(--dim);border:1px solid var(--wire);padding:5px 12px}
+.h-tag.lit{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,224,.04)}
+.hero-line{position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--wire) 30%,var(--wire) 70%,transparent)}
+
+/* ════════════════════════════════════
+   QUESTION SLIDES — SHARED
+═══════════════════════════════════ */
+.q-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;width:100%;max-width:1100px}
+.q-left{}
+.q-scene-num{font-family:var(--ff-mono);font-size:.62rem;letter-spacing:4px;color:var(--cyan);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.q-scene-num::before{content:'';flex:0 0 30px;height:1px;background:var(--cyan)}
+.q-h{font-family:var(--ff-display);font-size:clamp(2.2rem,4.5vw,4rem);font-weight:700;line-height:1.05;letter-spacing:-1px;margin-bottom:16px}
+.q-h .hl{color:var(--cyan)}
+.q-body{font-size:.95rem;color:var(--muted);line-height:1.8;max-width:380px;font-weight:300}
+.q-right{}
+
+/* Option Cards */
+.opt-list{display:flex;flex-direction:column;gap:12px}
+.opt{background:var(--panel);border:1px solid var(--wire);padding:20px 24px;display:flex;align-items:center;gap:18px;cursor:none;transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);transform:scaleY(0);transform-origin:center;transition:transform .3s}
+.opt:hover{border-color:var(--wire);background:rgba(0,255,224,.04);transform:translateX(6px)}
+.opt:hover::before{transform:scaleY(1)}
+.opt.selected{border-color:var(--cyan);background:rgba(0,255,224,.06);transform:translateX(8px)}
+.opt.selected::before{transform:scaleY(1)}
+.opt.selected .opt-radio{border-color:var(--cyan);background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.opt-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--wire);flex-shrink:0;transition:all .25s}
+.opt-icon-wrap{font-size:1.6rem;flex-shrink:0;width:44px;text-align:center}
+.opt-text{}
+.opt-title{font-family:var(--ff-body);font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.opt-desc{font-size:.75rem;color:var(--muted);line-height:1.5}
+.opt-tag{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-family:var(--ff-mono);font-size:.55rem;letter-spacing:2px;color:var(--muted);border:1px solid var(--wire);padding:3px 8px;opacity:0;transition:opacity .2s}
+.opt.selected .opt-tag{opacity:1;color:var(--cyan);border-color:var(--cyan)}
+
+/* 2-col options */
+.opt-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt-grid-2 .opt{flex-direction:column;align-items:flex-start;padding:22px 20px;gap:12px}
+.opt-grid-2 .opt:hover{transform:translateY(-4px) translateX(0)}
+.opt-grid-2 .opt.selected{transform:translateY(-4px) translateX(0)}
+.opt-grid-2 .opt::before{width:100%;height:3px;top:0;bottom:auto;left:0;transform:scaleX(0);transform-origin:left}
+.opt-grid-2 .opt:hover::before,.opt-grid-2 .opt.selected::before{transform:scaleX(1)}
+.opt-grid-2 .opt-tag{top:12px;right:12px;transform:none}
+
+/* MULTI SELECT */
+.ms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ms-opt{background:var(--panel);border:1px solid var(--wire);padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:none;transition:all .25s;text-align:center;position:relative}
+.ms-opt:hover{border-color:rgba(0,255,224,.3);background:rgba(0,255,224,.03);transform:translateY(-3px)}
+.ms-opt.selected{border-color:var(--amber);background:rgba(255,204,0,.06);box-shadow:0 0 20px rgba(255,204,0,.1)}
+.ms-opt.selected::after{content:'✓';position:absolute;top:8px;right:10px;font-size:.65rem;color:var(--amber);font-family:var(--ff-mono)}
+.ms-icon{font-size:1.8rem}
+.ms-label{font-size:.75rem;font-weight:600;color:var(--text);line-height:1.3}
+.ms-opt.selected .ms-label{color:var(--amber)}
+
+/* ── RANGE SLIDE ── */
+.range-hero{text-align:center;padding:40px;background:var(--panel);border:1px solid var(--wire);position:relative;overflow:hidden}
+.range-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(0,255,224,.06),transparent 70%);pointer-events:none}
+.rh-num{font-family:var(--ff-display);font-size:clamp(6rem,12vw,10rem);font-weight:700;color:var(--cyan);line-height:1;text-shadow:0 0 60px rgba(0,255,224,.4);letter-spacing:-4px;transition:color .3s}
+.rh-unit{font-family:var(--ff-mono);font-size:.75rem;letter-spacing:3px;color:var(--muted);margin-top:-8px;margin-bottom:24px}
+.rh-slider{-webkit-appearance:none;width:100%;height:4px;background:var(--wire);outline:none;cursor:none;position:relative}
+.rh-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:var(--cyan);border-radius:50%;box-shadow:0 0 20px rgba(0,255,224,.7),0 0 40px rgba(0,255,224,.3);cursor:none;transition:transform .2s}
+.rh-slider::-webkit-slider-thumb:hover{transform:scale(1.3)}
+.rh-range-labels{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--ff-mono);font-size:.6rem;color:var(--dim)}
+.range-context-box{margin-top:16px;padding:14px 18px;background:rgba(0,255,224,.04);border-left:2px solid var(--cyan);font-size:.82rem;color:var(--muted);line-height:1.6;text-align:left;min-height:60px;transition:all .3s}
+
+/* ── TOGGLE BUTTONS ── */
+.tog-row{display:flex;gap:10px;margin-top:20px}
+.tog-label{font-family:var(--ff-mono);font-size:.62rem;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.tog{flex:1;background:var(--panel);border:1px solid var(--wire);color:var(--muted);font-family:var(--ff-body);font-size:.85rem;padding:12px;cursor:none;transition:all .2s;font-weight:500}
+.tog.sel{background:rgba(0,255,224,.08);border-color:var(--cyan);color:var(--cyan)}
+
+/* ── TWO COL PILLS ── */
+.pill-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pill-group{}
+.pill-g-label{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:3px;color:var(--muted);margin-bottom:12px;display:block}
+.pill-stack{display:flex;flex-direction:column;gap:8px}
+.pill{background:var(--panel);border:1px solid var(--wire);color:var(--muted);font-family:var(--ff-body);font-size:.88rem;padding:13px 18px;cursor:none;text-align:left;transition:all .22s;font-weight:400;display:flex;align-items:center;gap:10px}
+.pill:hover{border-color:rgba(0,255,224,.3);color:var(--text)}
+.pill.sel{background:rgba(0,255,224,.07);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+.pill .pill-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;transition:background .2s}
+.pill.sel .pill-dot{background:var(--cyan)}
+
+/* ── NAV BUTTONS ── */
+.nav-btns{display:flex;gap:16px;margin-top:32px;align-items:center}
+.btn-next{background:var(--cyan);color:var(--void);border:none;padding:14px 32px;font-family:var(--ff-body);font-weight:700;font-size:.9rem;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:all .25s;letter-spacing:.5px;box-shadow:0 0 20px rgba(0,255,224,.2)}
+.btn-next:hover{background:#fff;box-shadow:0 0 40px rgba(0,255,224,.5)}
+.btn-next:disabled{opacity:.25;pointer-events:none}
+.btn-back{background:none;border:1px solid var(--wire);color:var(--muted);padding:13px 24px;font-family:var(--ff-body);font-size:.88rem;cursor:none;transition:all .2s}
+.btn-back:hover{border-color:var(--muted);color:var(--text)}
+.btn-generate{background:linear-gradient(135deg,var(--amber),#ff8c00);color:#000;border:none;padding:16px 40px;font-family:var(--ff-body);font-weight:800;font-size:1rem;cursor:none;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:all .3s;letter-spacing:1px;box-shadow:0 0 30px rgba(255,204,0,.3);animation:amberPulse 3s ease-in-out infinite}
+.btn-generate:hover{transform:scale(1.03);box-shadow:0 0 60px rgba(255,204,0,.5)}
+@keyframes amberPulse{0%,100%{box-shadow:0 0 30px rgba(255,204,0,.3)}50%{box-shadow:0 0 50px rgba(255,204,0,.5)}}
+
+/* ════════════════════════════════════
+   SLIDE 7 — RESULTS
+═══════════════════════════════════ */
+#s7{overflow-y:auto;justify-content:flex-start;align-items:center;padding-top:90px;padding-left:80px;padding-right:60px}
+.results-inner{max-width:980px;width:100%;padding-bottom:60px}
+
+/* Score Hero */
+.r-score-hero{display:grid;grid-template-columns:200px 1fr;gap:60px;align-items:center;margin-bottom:60px;padding:48px;background:var(--panel);border:1px solid var(--wire);position:relative;overflow:hidden}
+.r-score-hero::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(0,255,224,.06),transparent 70%);pointer-events:none}
+.ring-wrap{position:relative;width:180px;height:180px}
+.ring-svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--wire);stroke-width:8}
+.ring-prog{fill:none;stroke:url(#ringGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:502;stroke-dashoffset:502;transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-score{font-family:var(--ff-display);font-size:3.2rem;font-weight:700;color:var(--cyan);line-height:1;text-shadow:0 0 30px rgba(0,255,224,.5)}
+.ring-lbl{font-family:var(--ff-mono);font-size:.55rem;letter-spacing:2px;color:var(--muted)}
+.r-chip{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:3px;color:var(--cyan);background:rgba(0,255,224,.08);border:1px solid rgba(0,255,224,.2);padding:5px 12px;display:inline-block;margin-bottom:12px}
+.r-title{font-family:var(--ff-display);font-size:2.4rem;font-weight:700;line-height:1.1;margin-bottom:14px}
+.r-desc{font-size:.92rem;color:var(--muted);line-height:1.75;font-weight:300;max-width:480px}
+
+/* Section wrapper */
+.r-section{margin-bottom:52px}
+.r-sec-label{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:4px;color:var(--cyan);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.r-sec-label::before{content:'';width:24px;height:1px;background:var(--cyan)}
+.r-sec-h{font-family:var(--ff-display);font-size:1.8rem;font-weight:700;margin-bottom:20px;letter-spacing:-.5px}
+
+/* Dimension bars */
+.dim-bars{display:flex;flex-direction:column;gap:14px}
+.dim-row{display:grid;grid-template-columns:160px 1fr 40px;align-items:center;gap:14px}
+.dim-name{font-family:var(--ff-mono);font-size:.63rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.dim-track{height:6px;background:var(--wire);position:relative;overflow:hidden}
+.dim-fill{height:100%;width:0;transition:width 1.4s cubic-bezier(.4,0,.2,1);position:relative}
+.dim-fill.hi{background:linear-gradient(90deg,var(--cyan2),var(--cyan));box-shadow:0 0 8px rgba(0,255,224,.4)}
+.dim-fill.md{background:linear-gradient(90deg,var(--amber),#ffd740)}
+.dim-fill.lo{background:linear-gradient(90deg,var(--rose),#ff6b6b)}
+.dim-pct{font-family:var(--ff-mono);font-size:.65rem;color:var(--text);text-align:right}
+
+/* Timeline */
+.timeline-flow{position:relative;padding-left:28px}
+.timeline-flow::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--wire),var(--cyan),var(--wire))}
+.tl-node{position:relative;margin-bottom:28px;padding-left:28px}
+.tl-node::before{content:'';position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--void);border:1.5px solid var(--cyan);box-shadow:0 0 10px rgba(0,255,224,.5)}
+.tl-node.amber-node::before{border-color:var(--amber);box-shadow:0 0 10px rgba(255,204,0,.4)}
+.tl-week{font-family:var(--ff-mono);font-size:.58rem;letter-spacing:3px;color:var(--cyan);margin-bottom:5px}
+.tl-node.amber-node .tl-week{color:var(--amber)}
+.tl-t{font-size:.95rem;font-weight:700;margin-bottom:5px}
+.tl-d{font-size:.82rem;color:var(--muted);line-height:1.65;font-weight:300}
+
+/* Concern cards */
+.concern-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cc{background:var(--panel);border:1px solid var(--wire);padding:22px;position:relative;overflow:hidden}
+.cc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.cc.good::before{background:var(--cyan)}
+.cc.warn::before{background:var(--amber)}
+.cc.bad::before{background:var(--rose)}
+.cc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cc-ico{font-size:1.3rem}
+.cc-ttl{font-weight:700;font-size:.9rem}
+.cc-txt{font-size:.8rem;color:var(--muted);line-height:1.6;font-weight:300}
+.cc-badge{margin-top:10px;font-family:var(--ff-mono);font-size:.58rem;letter-spacing:2px;display:inline-block;padding:3px 10px;border:1px solid}
+.cc.good .cc-badge{color:var(--cyan);border-color:rgba(0,255,224,.3)}
+.cc.warn .cc-badge{color:var(--amber);border-color:rgba(255,204,0,.3)}
+.cc.bad .cc-badge{color:var(--rose);border-color:rgba(255,61,110,.3)}
+
+/* Reco cards */
+.reco-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.reco{background:var(--panel);border:1px solid var(--wire);padding:24px;transition:all .3s;position:relative}
+.reco.star{border-color:var(--amber);background:rgba(255,204,0,.04)}
+.reco:hover{border-color:rgba(0,255,224,.4);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.reco-badge-top{font-family:var(--ff-mono);font-size:.56rem;letter-spacing:2px;background:var(--amber);color:#000;padding:3px 10px;display:inline-block;margin-bottom:12px;font-weight:700}
+.reco-name{font-family:var(--ff-display);font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.reco-range{font-family:var(--ff-mono);font-size:.68rem;color:var(--cyan);margin-bottom:8px}
+.reco-note{font-size:.78rem;color:var(--muted);line-height:1.5;font-weight:300}
+.reco-price{font-family:var(--ff-mono);font-size:.75rem;color:var(--amber);margin-top:12px;font-weight:500}
+
+/* Charging guide */
+.cg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cg{background:var(--panel);border:1px solid var(--wire);padding:22px;position:relative;overflow:hidden}
+.cg.primary-cg{border-color:rgba(0,255,224,.3);background:linear-gradient(135deg,rgba(0,255,224,.04),transparent)}
+.cg-type{font-family:var(--ff-mono);font-size:.58rem;letter-spacing:3px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
+.cg.primary-cg .cg-type{color:var(--cyan)}
+.cg-title{font-weight:700;font-size:.95rem;margin-bottom:8px}
+.cg-stat{font-family:var(--ff-mono);font-size:1.1rem;color:var(--cyan);margin-bottom:8px}
+.cg-desc{font-size:.78rem;color:var(--muted);line-height:1.55;font-weight:300}
+
+/* Checklist */
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cl-item{display:flex;align-items:flex-start;gap:12px;background:var(--panel);border:1px solid var(--wire);padding:14px 16px;cursor:none;transition:all .2s}
+.cl-item:hover{border-color:rgba(0,255,224,.2)}
+.cl-item.done{border-color:var(--cyan);background:rgba(0,255,224,.04)}
+.cl-box{width:18px;height:18px;border:1.5px solid var(--wire);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:.65rem}
+.cl-item.done .cl-box{background:var(--cyan);border-color:var(--cyan);color:var(--void)}
+.cl-txt{font-size:.82rem;color:var(--muted);line-height:1.5;font-weight:300}
+.cl-item.done .cl-txt{color:var(--text)}
+
+.restart{display:flex;align-items:center;gap:12px;background:none;border:1px solid var(--wire);color:var(--muted);padding:14px 32px;font-family:var(--ff-body);font-size:.88rem;cursor:none;margin-top:40px;transition:all .2s;letter-spacing:1px}
+.restart:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ── GLITCH TEXT ── */
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit}
+.glitch::before{color:var(--rose);clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);animation:glitch1 4s infinite;opacity:.5}
+.glitch::after{color:var(--cyan2);clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);animation:glitch2 4s infinite;opacity:.4}
+@keyframes glitch1{0%,95%,100%{transform:translate(0)}96%{transform:translate(-3px,1px)}98%{transform:translate(2px,-1px)}}
+@keyframes glitch2{0%,95%,100%{transform:translate(0)}97%{transform:translate(3px,-1px)}99%{transform:translate(-2px,1px)}}
+
+/* ── ELECTRIC GRID OVERLAY ── */
+.e-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,255,224,.018) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,255,224,.018) 1px,transparent 1px);
+  background-size:60px 60px;z-index:1}
+
+/* ── VOLTAGE BARS DECOR ── */
+.v-bars{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;gap:4px;align-items:flex-end;height:80px}
+.v-bar{width:3px;background:rgba(0,255,224,.15);animation:vbar 2s ease-in-out infinite}
+.v-bar:nth-child(1){height:30%;animation-delay:0s}
+.v-bar:nth-child(2){height:60%;animation-delay:.2s}
+.v-bar:nth-child(3){height:100%;animation-delay:.4s;background:rgba(0,255,224,.4)}
+.v-bar:nth-child(4){height:70%;animation-delay:.6s}
+.v-bar:nth-child(5){height:40%;animation-delay:.8s}
+@keyframes vbar{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── CORNER MARKERS ── */
+.corner-tl,.corner-br{position:absolute;width:20px;height:20px;pointer-events:none}
+.corner-tl{top:16px;left:16px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+.corner-br{bottom:16px;right:16px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .q-layout{grid-template-columns:1fr;gap:32px}
+  .slide{padding:80px 32px 60px 60px}
+  .ms-grid{grid-template-columns:repeat(2,1fr)}
+  .concern-grid,.reco-row,.cg-row,.checklist{grid-template-columns:1fr}
+  #s0{padding-left:40px}
+  .hero-tags{display:none}
+}
+@media(max-width:600px){
+  .opt-grid-2{grid-template-columns:1fr}
+  .pill-cols{grid-template-columns:1fr}
+  .dim-row{grid-template-columns:120px 1fr 36px}
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- WebGL-like canvas -->
+<canvas id="bg-canvas"></canvas>
+<div id="scanline"></div>
+
+<!-- Top bar -->
+<div id="topbar">
+  <div class="logo-mark">VOLT<span>PATH</span></div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <div class="step-counter" id="step-counter">00 / 06</div>
+</div>
+
+<!-- Spine nav -->
+<div id="spine">
+  <div class="spine-dot active" data-label="INTRO" data-s="0" onclick="if(A.done[0])goTo(0)"></div>
+  <div class="spine-dot" data-label="LOCATION" data-s="1" onclick="if(A.done[1])goTo(1)"></div>
+  <div class="spine-dot" data-label="PARKING" data-s="2" onclick="if(A.done[2])goTo(2)"></div>
+  <div class="spine-dot" data-label="RANGE" data-s="3" onclick="if(A.done[3])goTo(3)"></div>
+  <div class="spine-dot" data-label="TECH" data-s="4" onclick="if(A.done[4])goTo(4)"></div>
+  <div class="spine-dot" data-label="BUDGET" data-s="5" onclick="if(A.done[5])goTo(5)"></div>
+  <div class="spine-dot" data-label="CONCERNS" data-s="6" onclick="if(A.done[6])goTo(6)"></div>
+  <div class="spine-dot" data-label="REPORT" data-s="7" onclick="if(A.done[7])goTo(7)"></div>
+</div>
+
+<!-- ══════════ SCENE ══════════ -->
+<div id="scene">
+
+<!-- S0: HERO -->
+<div class="slide active" id="s0">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="hero-tags">
+    <div class="h-tag lit">⚡ ELECTRIC AGE</div>
+    <div class="h-tag">RANGE</div>
+    <div class="h-tag">CHARGING</div>
+    <div class="h-tag">ECOSYSTEM</div>
+    <div class="h-tag lit">2025 INDIA</div>
+  </div>
+  <div class="hero-line"></div>
+  <div class="hero-kicker reveal">PERSONALISED EV READINESS ASSESSMENT</div>
+  <h1 class="hero-big reveal">
+    <span class="glitch" data-text="THE">THE</span><br/>
+    <em>electric</em><br/>
+    <span class="ghost">world</span>
+  </h1>
+  <p class="hero-sub reveal">You're curious about EVs. But will the ecosystem actually work for <em>your</em> life? Six questions. One brutally honest answer.</p>
+  <div class="reveal">
+    <button class="begin-btn" onclick="goTo(1)">
+      <span class="btn-pill">ENTER THE JOURNEY</span>
+      <span class="btn-arr">→</span>
+    </button>
+  </div>
+  <div class="v-bars reveal">
+    <div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div>
+  </div>
+</div>
+
+<!-- S1: LOCATION -->
+<div class="slide" id="s1">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout">
+    <div class="q-left">
+      <div class="q-scene-num reveal">01 — LOCATION</div>
+      <h2 class="q-h reveal">Where does your<br/><span class="hl">life happen?</span></h2>
+      <p class="q-body reveal">Your city shapes everything — how many chargers exist nearby, how fast the network is growing, and whether you'll ever feel stuck.</p>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(0)">← Back</button>
+        <button class="btn-next" id="n1" onclick="goTo(2)" disabled>Continue</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="opt-list" id="q1">
+        <div class="opt" data-key="location" data-val="metro" onclick="pick(this,'n1')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">🌆</div>
+          <div class="opt-text"><div class="opt-title">Metro City</div><div class="opt-desc">Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Pune</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="location" data-val="tier2" onclick="pick(this,'n1')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">🏙</div>
+          <div class="opt-text"><div class="opt-title">Tier 2 City</div><div class="opt-desc">Jaipur, Surat, Coimbatore, Nagpur, Indore & similar</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="location" data-val="town" onclick="pick(this,'n1')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">🏡</div>
+          <div class="opt-text"><div class="opt-title">Town / Semi-Urban</div><div class="opt-desc">Smaller towns with developing infrastructure</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="location" data-val="rural" onclick="pick(this,'n1')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">🌾</div>
+          <div class="opt-text"><div class="opt-title">Rural / Village</div><div class="opt-desc">Sparse network, long intercity distances</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S2: PARKING -->
+<div class="slide" id="s2">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout">
+    <div class="q-left">
+      <div class="q-scene-num reveal">02 — CHARGING ACCESS</div>
+      <h2 class="q-h reveal">Where does your<br/><span class="hl">car sleep?</span></h2>
+      <p class="q-body reveal">Home charging is the single biggest quality-of-life factor for EV owners. It determines whether EVs feel effortless or exhausting.</p>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(1)">← Back</button>
+        <button class="btn-next" id="n2" onclick="goTo(3)" disabled>Continue</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="opt-grid-2" id="q2">
+        <div class="opt" data-key="parking" data-val="private_garage" onclick="pick(this,'n2')">
+          <div class="opt-icon-wrap" style="font-size:2rem">🏠</div>
+          <div class="opt-text"><div class="opt-title">Private Garage</div><div class="opt-desc">Install your own wall charger</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="parking" data-val="apartment_charging" onclick="pick(this,'n2')">
+          <div class="opt-icon-wrap" style="font-size:2rem">🏢</div>
+          <div class="opt-text"><div class="opt-title">Apartment w/ EV</div><div class="opt-desc">Society charger available</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="parking" data-val="apartment_no_charging" onclick="pick(this,'n2')">
+          <div class="opt-icon-wrap" style="font-size:2rem">🏗</div>
+          <div class="opt-text"><div class="opt-title">Apartment, No Charger</div><div class="opt-desc">No dedicated parking charger</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="parking" data-val="street" onclick="pick(this,'n2')">
+          <div class="opt-icon-wrap" style="font-size:2rem">🛣</div>
+          <div class="opt-text"><div class="opt-title">Street Parking</div><div class="opt-desc">No fixed parking spot</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="parking" data-val="office_charging" onclick="pick(this,'n2')">
+          <div class="opt-icon-wrap" style="font-size:2rem">💼</div>
+          <div class="opt-text"><div class="opt-title">Office Charging</div><div class="opt-desc">Workplace charger provided</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: RANGE -->
+<div class="slide" id="s3">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout">
+    <div class="q-left">
+      <div class="q-scene-num reveal">03 — DAILY RANGE</div>
+      <h2 class="q-h reveal">How far do you<br/><span class="hl">roam daily?</span></h2>
+      <p class="q-body reveal">This determines which EVs fit your life, how often you'll charge, and whether range anxiety will ever actually touch you.</p>
+      <div class="reveal" style="margin-top:24px">
+        <div class="tog-label">INTERCITY TRIPS?</div>
+        <div class="tog-row" id="trips">
+          <button class="tog" data-val="rarely" onclick="pickTog(this,'trips','longtrips')">Rarely</button>
+          <button class="tog" data-val="monthly" onclick="pickTog(this,'trips','longtrips')">Monthly</button>
+          <button class="tog" data-val="weekly" onclick="pickTog(this,'trips','longtrips')">Weekly</button>
+        </div>
+      </div>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(2)">← Back</button>
+        <button class="btn-next" id="n3" onclick="goTo(4)" disabled>Continue</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="range-hero">
+        <div class="corner-tl"></div><div class="corner-br"></div>
+        <div class="rh-num" id="rh-num">30</div>
+        <div class="rh-unit">KM PER DAY</div>
+        <input type="range" class="rh-slider" id="rh-range" min="5" max="200" value="30" step="5" oninput="onRange(this.value)"/>
+        <div class="rh-range-labels"><span>5 km</span><span>200 km</span></div>
+        <div class="range-context-box" id="rh-ctx"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: TECH -->
+<div class="slide" id="s4">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout">
+    <div class="q-left">
+      <div class="q-scene-num reveal">04 — TECH COMFORT</div>
+      <h2 class="q-h reveal">How wired are<br/><span class="hl">you?</span></h2>
+      <p class="q-body reveal">EVs are software-first machines. Apps, OTA updates, trip planners and smart charging schedules are part of daily life. Be honest.</p>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(3)">← Back</button>
+        <button class="btn-next" id="n4" onclick="goTo(5)" disabled>Continue</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="opt-list" id="q4">
+        <div class="opt" data-key="techcomfort" data-val="enthusiast" onclick="pick(this,'n4')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">🤖</div>
+          <div class="opt-text"><div class="opt-title">Tech Enthusiast</div><div class="opt-desc">I live for apps, OTA updates and pushing smart features</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="techcomfort" data-val="comfortable" onclick="pick(this,'n4')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">💻</div>
+          <div class="opt-text"><div class="opt-title">Comfortable</div><div class="opt-desc">I use apps and digital tools without friction</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="techcomfort" data-val="moderate" onclick="pick(this,'n4')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">📟</div>
+          <div class="opt-text"><div class="opt-title">Moderate</div><div class="opt-desc">I manage basics but prefer things simple</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+        <div class="opt" data-key="techcomfort" data-val="low" onclick="pick(this,'n4')">
+          <div class="opt-radio"></div>
+          <div class="opt-icon-wrap">📺</div>
+          <div class="opt-text"><div class="opt-title">Traditional</div><div class="opt-desc">Familiar controls, minimal digital dependency</div></div>
+          <div class="opt-tag">SELECTED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: BUDGET -->
+<div class="slide" id="s5">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout">
+    <div class="q-left">
+      <div class="q-scene-num reveal">05 — YOUR VEHICLE</div>
+      <h2 class="q-h reveal">What are you<br/><span class="hl">shopping for?</span></h2>
+      <p class="q-body reveal">Budget and vehicle type shape which ecosystem you'll enter — charger types, app quality, service network and the community around you.</p>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(4)">← Back</button>
+        <button class="btn-next" id="n5" onclick="goTo(6)" disabled>Continue</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="pill-cols">
+        <div class="pill-group">
+          <span class="pill-g-label">BUDGET</span>
+          <div class="pill-stack" id="q5a">
+            <div class="pill" data-key="budget" data-val="under10" onclick="pickPill(this,'q5a','n5')"><span class="pill-dot"></span>Under ₹10 Lakh</div>
+            <div class="pill" data-key="budget" data-val="10to20" onclick="pickPill(this,'q5a','n5')"><span class="pill-dot"></span>₹10 – 20 Lakh</div>
+            <div class="pill" data-key="budget" data-val="20to40" onclick="pickPill(this,'q5a','n5')"><span class="pill-dot"></span>₹20 – 40 Lakh</div>
+            <div class="pill" data-key="budget" data-val="above40" onclick="pickPill(this,'q5a','n5')"><span class="pill-dot"></span>Above ₹40 Lakh</div>
+          </div>
+        </div>
+        <div class="pill-group">
+          <span class="pill-g-label">VEHICLE TYPE</span>
+          <div class="pill-stack" id="q5b">
+            <div class="pill" data-key="vehicletype" data-val="2w" onclick="pickPill(this,'q5b','n5')"><span class="pill-dot"></span>⚡ 2-Wheeler</div>
+            <div class="pill" data-key="vehicletype" data-val="hatchback" onclick="pickPill(this,'q5b','n5')"><span class="pill-dot"></span>🚗 Hatchback / Sedan</div>
+            <div class="pill" data-key="vehicletype" data-val="suv" onclick="pickPill(this,'q5b','n5')"><span class="pill-dot"></span>🚙 SUV / Crossover</div>
+            <div class="pill" data-key="vehicletype" data-val="luxury" onclick="pickPill(this,'q5b','n5')"><span class="pill-dot"></span>✨ Luxury / Premium</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6: CONCERNS -->
+<div class="slide" id="s6">
+  <div class="e-grid"></div>
+  <div class="corner-tl"></div><div class="corner-br"></div>
+  <div class="q-layout" style="grid-template-columns:1fr 1.4fr">
+    <div class="q-left">
+      <div class="q-scene-num reveal">06 — YOUR FEARS</div>
+      <h2 class="q-h reveal">What's holding<br/><span class="hl">you back?</span></h2>
+      <p class="q-body reveal">Select everything that makes you hesitate. We'll address each one directly in your report — no sugarcoating.</p>
+      <div class="nav-btns reveal">
+        <button class="btn-back" onclick="goTo(5)">← Back</button>
+        <button class="btn-generate" onclick="generate()">⚡ GENERATE REPORT</button>
+      </div>
+    </div>
+    <div class="q-right reveal">
+      <div class="ms-grid" id="q6">
+        <div class="ms-opt" data-val="range_anxiety" onclick="msPick(this)"><div class="ms-icon">😰</div><div class="ms-label">Range Anxiety</div></div>
+        <div class="ms-opt" data-val="charging_wait" onclick="msPick(this)"><div class="ms-icon">⏳</div><div class="ms-label">Charging Time</div></div>
+        <div class="ms-opt" data-val="infrastructure" onclick="msPick(this)"><div class="ms-icon">🗺</div><div class="ms-label">Charger Availability</div></div>
+        <div class="ms-opt" data-val="battery_life" onclick="msPick(this)"><div class="ms-icon">🔋</div><div class="ms-label">Battery Degradation</div></div>
+        <div class="ms-opt" data-val="resale" onclick="msPick(this)"><div class="ms-icon">💸</div><div class="ms-label">Resale Value</div></div>
+        <div class="ms-opt" data-val="high_cost" onclick="msPick(this)"><div class="ms-icon">🏷</div><div class="ms-label">High Cost</div></div>
+        <div class="ms-opt" data-val="service" onclick="msPick(this)"><div class="ms-icon">🔧</div><div class="ms-label">Service Network</div></div>
+        <div class="ms-opt" data-val="power_cut" onclick="msPick(this)"><div class="ms-icon">⚡</div><div class="ms-label">Power Cuts</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S7: RESULTS -->
+<div class="slide" id="s7">
+  <div class="e-grid" style="opacity:.3"></div>
+  <div class="results-inner" id="results-inner">
+    <!-- Filled by JS -->
+  </div>
+</div>
+
+</div><!-- /scene -->
+
+<script>
+/* ═══════════════════════════════════════
+   VOLT PATH — APP ENGINE
+═══════════════════════════════════════ */
+
+// ── STATE ──
+const A = { done:{0:true} };
+let cur = 0;
+
+// ── CURSOR ──
+const $cur = document.getElementById('cursor');
+const $ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e=>{
+  $cur.style.left = e.clientX+'px';
+  $cur.style.top = e.clientY+'px';
+  setTimeout(()=>{ $ring.style.left=e.clientX+'px'; $ring.style.top=e.clientY+'px'; },60);
+});
+document.addEventListener('mousedown',()=>{ $cur.style.transform='translate(-50%,-50%) scale(1.8)'; $ring.style.transform='translate(-50%,-50%) scale(.6)'; });
+document.addEventListener('mouseup',()=>{ $cur.style.transform='translate(-50%,-50%) scale(1)'; $ring.style.transform='translate(-50%,-50%) scale(1)'; });
+document.querySelectorAll('button,.opt,.ms-opt,.pill,.cl-item,.spine-dot').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ $ring.style.width='60px'; $ring.style.height='60px'; $ring.style.opacity='.7'; });
+  el.addEventListener('mouseleave',()=>{ $ring.style.width='36px'; $ring.style.height='36px'; $ring.style.opacity='1'; });
+});
+
+// ── CANVAS BACKGROUND ──
+(function(){
+  const cv = document.getElementById('bg-canvas');
+  const ctx = cv.getContext('2d');
+  let W,H,pts=[],t=0;
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  window.addEventListener('resize',resize); resize();
+  for(let i=0;i<80;i++) pts.push({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25, r:Math.random()*1.5+.3, a:Math.random()*.5+.1, col:Math.random()>.5?'0,255,224':'0,200,255' });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t+=.005;
+    // Slow hex grid pulse
+    ctx.strokeStyle=`rgba(0,255,224,${.012+Math.sin(t)*.004})`;
+    ctx.lineWidth=.5;
+    const s=80, h=s*Math.sqrt(3)/2;
+    for(let row=-1;row<H/h+2;row++){ for(let col=-1;col<W/s+2;col++){
+      const x=col*s*1.5, y=row*h+(col%2)*h/2;
+      ctx.beginPath(); for(let i=0;i<6;i++){ const a=Math.PI/3*i-Math.PI/6; ctx.lineTo(x+s/2*Math.cos(a),y+s/2*Math.sin(a)); } ctx.closePath(); ctx.stroke();
+    }}
+    pts.forEach((p,i)=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${p.col},${p.a})`; ctx.fill();
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+        if(d<90){ ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.strokeStyle=`rgba(0,255,224,${.05*(1-d/90)})`; ctx.lineWidth=.4; ctx.stroke(); }
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── NAVIGATION ──
+function goTo(n){
+  document.querySelector('.slide.active')?.classList.remove('active');
+  document.getElementById('s'+n).classList.add('active');
+  A.done[n]=true; cur=n;
+  updateUI();
+}
+function updateUI(){
+  const pct=(cur/7)*100;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('step-counter').textContent=(cur<7?(cur===0?'00':String(cur).padStart(2,'0'))+' / 06':'DONE');
+  document.querySelectorAll('.spine-dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===cur);
+    d.classList.toggle('done',A.done[i]&&i!==cur);
+  });
+}
+
+// ── SELECTION HELPERS ──
+function pick(el,nextId){
+  const grp=el.closest('[id]');
+  grp.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  A[el.dataset.key]=el.dataset.val;
+  if(nextId) document.getElementById(nextId).disabled=false;
+}
+function pickTog(el,groupId,key){
+  document.getElementById(groupId).querySelectorAll('.tog').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel'); A[key]=el.dataset.val; checkN3();
+}
+function pickPill(el,groupId,nextId){
+  document.getElementById(groupId).querySelectorAll('.pill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel'); A[el.dataset.key]=el.dataset.val;
+  if(A.budget&&A.vehicletype) document.getElementById(nextId).disabled=false;
+}
+function msPick(el){
+  el.classList.toggle('selected');
+  A.concerns=[...document.querySelectorAll('#q6 .ms-opt.selected')].map(e=>e.dataset.val);
+}
+function checkN3(){ if(A.dailyKm&&A.longtrips) document.getElementById('n3').disabled=false; }
+
+// ── RANGE SLIDER ──
+function onRange(v){
+  document.getElementById('rh-num').textContent=v;
+  A.dailyKm=parseInt(v);
+  const el=document.getElementById('rh-ctx');
+  const n=parseInt(v);
+  el.style.borderLeftColor=n<=40?'var(--cyan)':n<=80?'#aaf':n<=120?'var(--amber)':'var(--rose)';
+  if(n<=40) el.textContent='✅ Exceptional fit. Most EVs cover this 6–14× over. You\'ll charge once a week like charging your phone.';
+  else if(n<=80) el.textContent='🟡 Strong fit. With a home or office charger, 2–3 charges/week is your life. Nexon EV, MG ZS EV handle this effortlessly.';
+  else if(n<=120) el.textContent='🟠 Manageable. Look for 300km+ real-world range. Charging location awareness on your route becomes important.';
+  else if(n<=160) el.textContent='🔴 High usage. Prioritise 400km+ EVs. Consider a DC fast charger at home or office. Doable with planning.';
+  else el.textContent='⚠️ Heavy mileage. You need a 500km+ premium EV and a solid fast-charging plan. Possible — but plan meticulously.';
+  checkN3();
+}
+onRange(30);
+
+// ── SCORE ──
+function score(){
+  const locS={metro:90,tier2:70,town:45,rural:25}[A.location]||50;
+  const pkS={private_garage:95,apartment_charging:80,office_charging:70,apartment_no_charging:38,street:18}[A.parking]||50;
+  const infra=Math.round(locS*.4+pkS*.6);
+  const km=A.dailyKm||40;
+  let daily=km<=40?95:km<=80?80:km<=120?60:km<=160?40:25;
+  daily=Math.max(10,Math.min(100,daily+({rarely:0,monthly:-5,weekly:-20}[A.longtrips]||0)));
+  const tech={enthusiast:95,comfortable:80,moderate:55,low:33}[A.techcomfort]||60;
+  const fin=Math.round(({under10:70,'10to20':82,'20to40':90,above40:95}[A.budget]||75)*.5+({2:95,hatchback:85,suv:78,luxury:70}[A.vehicletype]||80)*.5);
+  const life=Math.min(100,Math.max(20,85-((A.concerns||[]).length*3)+(A.longtrips==='rarely'?10:0)));
+  const overall=Math.round(infra*.25+daily*.25+tech*.2+fin*.15+life*.15);
+  return{infra,daily,tech,fin,life,overall};
+}
+
+// ── GENERATE REPORT ──
+function generate(){
+  const s=score(); goTo(7);
+  const ri=document.getElementById('results-inner');
+
+  // Profile label
+  let ptitle,pdesc;
+  if(s.overall>=80){ptitle='EV Pioneer 🚀';pdesc='Your life is already EV-optimised. The ecosystem is built for people like you. Make the switch with high confidence — the only surprises will be good ones.';}
+  else if(s.overall>=65){ptitle='Almost Ready ⚡';pdesc='A strong foundation with a few gaps. Address your charging setup first and you\'ll find the EV experience genuinely better than petrol.';}
+  else if(s.overall>=48){ptitle='Cautious Adapter 🔧';pdesc='The EV world will work for you, but it asks more from you than from metro drivers with garages. Go in with a plan and the right vehicle choice.';}
+  else{ptitle='Plan First 🗺';pdesc='Your current situation has real EV friction points. This doesn\'t close the door — it opens a checklist. Solve the right problems before you buy.';}
+
+  const dims=[
+    {name:'Charging Access',k:'infra'},{name:'Daily Range Fit',k:'daily'},{name:'Tech Readiness',k:'tech'},{name:'Financial Fit',k:'fin'},{name:'Lifestyle Match',k:'life'}
+  ];
+  const dimBars=dims.map((d,i)=>{
+    const v=s[d.k];
+    const cls=v>=70?'hi':v>=45?'md':'lo';
+    return`<div class="dim-row" style="animation-delay:${i*.1}s"><div class="dim-name">${d.name}</div><div class="dim-track"><div class="dim-fill ${cls}" data-w="${v}" style="width:0"></div></div><div class="dim-pct">${v}%</div></div>`;
+  }).join('');
+
+  // Timeline
+  const hasPark=['private_garage','apartment_charging','office_charging'].includes(A.parking);
+  const km=A.dailyKm||40;
+  const tl=[
+    {w:'WEEK 1',t:'The New Phone Phase',d:`You'll obsessively check battery % every few hours. You'll over-analyse range. This is universal — every EV owner does it. It lasts about 10 days.`,amber:false},
+    {w:'WEEK 2–3',t:hasPark?'Home Charging Clicks':'Building Your Charging Map',d:hasPark?'Plugging in at night becomes automatic. You start every morning at 80–100%. The petrol station fades from memory.':'You\'ve found 2–3 reliable chargers within 3km. Apps like PlugShare and Tata EZ Charge are bookmarked. You have a rhythm.',amber:false},
+    {w:'MONTH 2',t:'Range Anxiety Vanishes',d:`Your ${km}km daily drive uses roughly ${Math.round(km/4)}–${Math.round(km/3)}% of a typical 300km EV. You stop calculating. Confidence replaces caution.`,amber:false},
+    {w:'MONTH 3',t:'You Discover the Software Edge',d:'OTA updates add features overnight. Scheduled charging saves you ₹800/month in off-peak tariffs. Pre-conditioning means a cool cabin without idling. You realise petrol cars feel archaic.',amber:true},
+    {w:'MONTH 6',t:'Full Ecosystem Lock-In',d:'You know every fast charger on your regular routes. You\'ve optimised your charging schedule. Friends notice you\'ve stopped complaining about fuel prices.',amber:true},
+    {w:'YEAR 1+',t:'You Become the Evangelist',d:'Family members ask you about EVs. You guide them through range, charger networks, FAME-II subsidies. The transition that seemed daunting is now invisible.',amber:true},
+  ].map((n,i)=>`<div class="tl-node${n.amber?' amber-node':''}" style="animation-delay:${i*.1}s"><div class="tl-week">${n.w}</div><div class="tl-t">${n.t}</div><div class="tl-d">${n.d}</div></div>`).join('');
+
+  // Concerns
+  const cDB={
+    range_anxiety:{ico:'😰',t:'Range Anxiety',good:'With your daily drive, you\'ll use under 30% of most EVs\' battery. Range anxiety dissolves within 2 weeks of ownership.',warn:'Your daily distance is moderate. Mapping chargers on your route and choosing a 350km+ EV eliminates this concern.',bad:'Your mileage is genuinely high. Choose a 400km+ real-world-range EV and locate fast chargers along your routes before buying.',tgood:50,twarn:120},
+    charging_wait:{ico:'⏳',t:'Charging Time',good:'With home charging, you\'ll never wait — you wake up to a full battery. DC fast chargers add 80% in 30–45 mins for the rare long trip.',warn:'Occasional public charging adds 30–45 min stops. Plan them around meals, meetings or shopping. Most owners adapt in a month.',bad:'Without home charging, you\'ll depend on public fast chargers. Time discipline matters. Identify your nearest 50kW+ charger now.',tgood:50,twarn:120},
+    infrastructure:{ico:'🗺',t:'Charger Availability',good:'Metro EV infrastructure is expanding fast — Tata Power, EESL, ZEON, brand-specific networks. Urban India is EV-ready.',warn:'Tier 2 cities are catching up rapidly. Verify your specific area density on PlugShare before purchasing. It\'s improving every quarter.',bad:'In towns and rural areas, charging remains sparse. A home charger is non-negotiable. Plan highway routes carefully for intercity trips.',tgood:70,twarn:40},
+    battery_life:{ico:'🔋',t:'Battery Degradation',good:'Modern batteries retain 80%+ capacity after 8 years / 160,000km. Most brands offer an 8-year battery warranty in India.',warn:'Avoid regular 100% charges and 0% drains. Keep it 20–80% for daily use. Follow this and your battery outlasts your ownership period.',bad:'This is an industry-wide solved problem. Battery costs have fallen 97% in 15 years. An 8-year warranty backs your purchase.',tgood:80,twarn:50},
+    resale:{ico:'💸',t:'Resale Value',good:'Nexon EV, Tata Tigor EV hold strong resale value. India\'s second-hand EV market is growing 80% YoY. Demand is outpacing supply.',warn:'Established brands hold value. Niche brands are less predictable. Stick to Tata, MG or Hyundai for safer resale.',bad:'EV resale is still maturing. Factor this into a 5-year TCO calculation. Lower running costs offset resale delta for most mileages.',tgood:80,twarn:50},
+    high_cost:{ico:'🏷',t:'High Purchase Cost',good:'FAME-II subsidies, state incentives and 5% GST (vs 28% for ICE) significantly cut the gap. Entry-level EVs start at ₹8L. Running costs: ₹1–2/km vs ₹7–9/km for petrol.',warn:'The upfront premium is real but erodes over 3–5 years of driving through fuel savings. Calculate your personal break-even point.',bad:'For luxury EVs, break-even is longer. But the running cost advantage compounds. Calculate your annual km × (petrol cost – EV cost).',tgood:80,twarn:50},
+    service:{ico:'🔧',t:'Service Network',good:'EVs have 60-70% fewer moving parts. No oil, no clutch, no transmission. Service intervals are longer and cheaper.',warn:'Tata, MG and Ola service networks are expanding. Check your nearest authorised centre before buying your chosen brand.',bad:'In smaller cities, authorised service centres can be 30–60km away. Brands like Tata Power offer mobile service in some areas.',tgood:70,twarn:40},
+    power_cut:{ico:'⚡',t:'Power Outages',good:'With home charging, a 2-hour outage barely affects your top-up. A full battery gives you days of buffer for most daily drives.',warn:'If outages are frequent, use a charging schedule (10pm–6am) to maximise uptime in your area\'s most stable hours.',bad:'In areas with 4+ hour daily outages, combine EV ownership with a solar + home charger setup. Many South Indian EV owners do exactly this.',tgood:70,twarn:40},
+  };
+  const concerns=(A.concerns||[]);
+  let concernHTML='';
+  if(concerns.length){
+    concernHTML=`<div class="r-section">
+      <div class="r-sec-label">YOUR CONCERNS — ANSWERED</div>
+      <div class="r-sec-h">Straight talk, no spin.</div>
+      <div class="concern-grid">${concerns.map((c,i)=>{
+        const d=cDB[c]; if(!d)return'';
+        const km=A.dailyKm||40;
+        const inS=s.infra;
+        let sev;
+        if(['infrastructure','service','power_cut'].includes(c)) sev=inS>=d.tgood?'good':inS>=d.twarn?'warn':'bad';
+        else if(['range_anxiety','charging_wait'].includes(c)) sev=km<=d.tgood?'good':km<=d.twarn?'warn':'bad';
+        else sev='warn';
+        const bLabel={good:'✅ LOW CONCERN',warn:'⚠ MANAGEABLE',bad:'🔴 NEEDS A PLAN'}[sev];
+        return`<div class="cc ${sev}" style="animation-delay:${i*.08}s"><div class="cc-top"><div class="cc-ico">${d.ico}</div><div class="cc-ttl">${d.t}</div></div><div class="cc-txt">${d[sev]}</div><div class="cc-badge">${bLabel}</div></div>`;
+      }).join('')}</div></div>`;
+  }
+
+  // Recommendations
+  const recoMap={
+    '2w':[{n:'Ola S1 Pro',r:'195 km',p:'₹1.4L',note:'Best-in-class performance & range. Fast charging network nationwide.',star:true},{n:'Ather 450X',r:'146 km',p:'₹1.6L',note:'Premium build, brilliant app & growing Ather Grid fast chargers.'},{n:'Bajaj Chetak',r:'108 km',p:'₹1.2L',note:'Reliable, stylish. Backed by a large dealer network.'}],
+    hatchback:[{n:'Tata Tiago EV',r:'250–315 km',p:'₹8.5–11L',note:'Most affordable 4W EV in India. Proven Tata ecosystem.',star:true},{n:'Tata Nexon EV',r:'437 km',p:'₹14–20L',note:'India\'s best-selling EV. Unmatched reliability & resale.'},{n:'MG Comet EV',r:'230 km',p:'₹7.5–9.5L',note:'Ultra-compact for metro parking & short urban commutes.'}],
+    suv:[{n:'Tata Nexon EV Max',r:'437 km',p:'₹18–22L',note:'Best value long-range SUV with India\'s deepest EV ecosystem.',star:true},{n:'MG ZS EV',r:'461 km',p:'₹22–26L',note:'Spacious, feature-rich, 8-year battery warranty.'},{n:'Hyundai Ioniq 5',r:'631 km',p:'₹44–46L',note:'800V ultra-fast charging. The premium segment benchmark.'}],
+    luxury:[{n:'BMW iX',r:'630 km',p:'₹1.1–1.3Cr',note:'Flagship luxury EV with biometric controls and 200kW charging.',star:true},{n:'Kia EV6',r:'708 km',p:'₹60–65L',note:'Near-luxury, ultra-fast charging, spectacular real-world range.'},{n:'Mercedes EQS',r:'857 km',p:'₹1.6Cr+',note:'Longest range luxury EV. Hyperscreen display. The pinnacle.'}],
+  };
+  const recos=recoMap[A.vehicletype]||recoMap.hatchback;
+  const recoHTML=recos.map((r,i)=>`<div class="reco${r.star?' star':''}" style="animation-delay:${i*.1}s">${r.star?'<div class="reco-badge-top">TOP PICK</div>':''}<div class="reco-name">${r.n}</div><div class="reco-range">⚡ ${r.r} real-world</div><div class="reco-note">${r.note}</div><div class="reco-price">${r.p}</div></div>`).join('');
+
+  // Charging guide
+  const cgPrimary={
+    private_garage:{t:'Install a 7kW AC Wall Box',s:'8–10hr full overnight',d:'Hire a certified electrician. Cost: ₹15,000–30,000. Wakes up daily to 100% battery. The gold standard.',type:'PRIMARY — HOME'},
+    apartment_charging:{t:'Use Society Charger',s:'3.3–7kW AC charging',d:'Book a slot via your society app. Push your RWA to add more points as EV demand grows.',type:'PRIMARY — SOCIETY'},
+    office_charging:{t:'Charge at the Office',s:'8 hrs work = 40–80% top-up',d:'Plug in at arrival. Talk to facilities about expanding capacity. Often subsidised or free.',type:'PRIMARY — WORKPLACE'},
+    apartment_no_charging:{t:'Nearest DC Fast Charger',s:'50–150kW / 20–45 min',d:'Locate 2–3 reliable fast chargers within 2km using PlugShare. Charge 2–3× per week. Build the habit.',type:'PRIMARY — PUBLIC'},
+    street:{t:'Public Charging Network',s:'50–150kW / 20–45 min',d:'Map all fast chargers in a 5km radius. Tata Power, EESL, ZEON and brand apps are your lifeline.',type:'PRIMARY — PUBLIC'},
+  }[A.parking]||{t:'Home + Public Mix',s:'Variable',d:'Blend home slow charging with nearby public fast charging.',type:'PRIMARY'};
+
+  const cgSec=A.location==='rural'?{t:'Pre-Map Highway Routes',s:'Every 200–300 km',d:'Before intercity trips, mark fast chargers along your route. Always start with 100%.',type:'HIGHWAY'}:{t:'Mall / Office DC Top-Up',s:'50kW+ / 30 min',d:'Opportunity charge during meals, shopping or meetings. Increasingly free in metro areas.',type:'SECONDARY'};
+  const cgTips={t:'Charging Best Practices',s:'20% → 80% daily',d:'Never regularly charge to 100% or drain to 0%. Schedule to off-peak hours (10pm–6am) for lower tariffs.',type:'SMART TIPS'};
+
+  // Checklist
+  const hasParkCh=['private_garage','apartment_charging','office_charging'].includes(A.parking);
+  const clItems=[
+    'Test drive your shortlisted EV — feel the instant torque for yourself',
+    hasParkCh?'Get electrician quotes for a 7kW home wall box installation':'Find the 3 nearest DC fast chargers (50kW+) to your home right now',
+    'Download PlugShare and your EV brand\'s app before you visit the showroom',
+    'Check your state\'s EV subsidy eligibility + FAME-II benefit amount',
+    'Calculate: your annual km × (current fuel cost/km – EV cost/km)',
+    A.location!=='metro'?'Pre-map fast chargers along your most common intercity highway route':'Ask about waitlist / delivery timelines for your chosen model',
+    'Read the 8-year battery warranty terms thoroughly before signing',
+    'Join the brand\'s EV owner community on Facebook / Reddit for real-world advice',
+  ];
+
+  ri.innerHTML=`
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--cyan2)"/><stop offset="100%" stop-color="var(--cyan)"/></linearGradient></defs></svg>
+
+    <div class="r-score-hero reveal">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" class="ring-track"/>
+          <circle cx="80" cy="80" r="66" class="ring-prog" id="ring-prog"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-score" id="ring-score">0</div>
+          <div class="ring-lbl">READINESS</div>
+        </div>
+      </div>
+      <div>
+        <div class="r-chip">YOUR EV PROFILE</div>
+        <div class="r-title">${ptitle}</div>
+        <div class="r-desc">${pdesc}</div>
+      </div>
+    </div>
+
+    <div class="r-section reveal">
+      <div class="r-sec-label">DIMENSION SCORES</div>
+      <div class="r-sec-h">Where you stand</div>
+      <div class="dim-bars">${dimBars}</div>
+    </div>
+
+    <div class="r-section reveal">
+      <div class="r-sec-label">ADAPTATION TIMELINE</div>
+      <div class="r-sec-h">Your first year with an EV</div>
+      <div class="timeline-flow">${tl}</div>
+    </div>
+
+    ${concernHTML}
+
+    <div class="r-section reveal">
+      <div class="r-sec-label">RECOMMENDED FOR YOU</div>
+      <div class="r-sec-h">EVs matched to your profile</div>
+      <div class="reco-row">${recoHTML}</div>
+    </div>
+
+    <div class="r-section reveal">
+      <div class="r-sec-label">YOUR CHARGING STRATEGY</div>
+      <div class="r-sec-h">How you'll power your EV</div>
+      <div class="cg-row">
+        <div class="cg primary-cg"><div class="cg-type">${cgPrimary.type}</div><div class="cg-title">${cgPrimary.t}</div><div class="cg-stat">${cgPrimary.s}</div><div class="cg-desc">${cgPrimary.d}</div></div>
+        <div class="cg"><div class="cg-type">${cgSec.type}</div><div class="cg-title">${cgSec.t}</div><div class="cg-stat">${cgSec.s}</div><div class="cg-desc">${cgSec.d}</div></div>
+        <div class="cg"><div class="cg-type">${cgTips.type}</div><div class="cg-title">${cgTips.t}</div><div class="cg-stat">${cgTips.s}</div><div class="cg-desc">${cgTips.d}</div></div>
+      </div>
+    </div>
+
+    <div class="r-section reveal">
+      <div class="r-sec-label">PRE-PURCHASE CHECKLIST</div>
+      <div class="r-sec-h">Do these before you buy</div>
+      <div class="checklist">${clItems.map(t=>`<div class="cl-item" onclick="this.classList.toggle('done');this.querySelector('.cl-box').textContent=this.classList.contains('done')?'✓':''"><div class="cl-box"></div><div class="cl-txt">${t}</div></div>`).join('')}</div>
+    </div>
+
+    <button class="restart" onclick="restart()">↺ RESTART JOURNEY</button>
+  `;
+
+  // Animate score
+  setTimeout(()=>{
+    const circ=2*Math.PI*66;
+    const offset=circ*(1-s.overall/100);
+    document.getElementById('ring-prog').style.strokeDasharray=circ;
+    document.getElementById('ring-prog').style.strokeDashoffset=offset;
+    let c=0;
+    const iv=setInterval(()=>{ c=Math.min(c+1.5,s.overall); document.getElementById('ring-score').textContent=Math.round(c); if(c>=s.overall)clearInterval(iv); },20);
+    setTimeout(()=>{ document.querySelectorAll('.dim-fill').forEach(f=>f.style.width=f.dataset.w+'%'); },400);
+  },400);
+
+  updateUI();
+}
+
+// ── RESTART ──
+function restart(){
+  Object.keys(A).forEach(k=>{ if(k!=='done') delete A[k]; });
+  A.done={0:true};
+  document.querySelectorAll('.opt,.ms-opt,.pill').forEach(e=>e.classList.remove('selected','sel'));
+  document.querySelectorAll('.tog').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll('[id^="n"]').forEach(e=>{ if(e.tagName==='BUTTON') e.disabled=true; });
+  document.getElementById('rh-range').value=30;
+  onRange(30);
+  goTo(0);
+}
+
+// ── KEYBOARD NAV ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&cur<7) document.querySelector('#s'+cur+' .btn-next:not([disabled])')?.click();
+  if(e.key==='ArrowLeft'&&cur>0) document.querySelector('#s'+cur+' .btn-back')?.click();
+});
+</script>
+</body>
+</html>
